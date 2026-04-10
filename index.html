@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7shifts vs. HotSchedules</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────────────── */
+    :root {
+      --spritz:       #FF6808;
+      --curacao:      #4570FF;
+      --mojito:       #00FEB2;
+      --empress:      #C293F1;
+      --ice:          #D6E0FF;
+      --zest:         #C6FF94;
+      --lavender:     #EBDCFF;
+      --ranch:        #193F78;
+      --marshmallow:  #F1F0EC;
+      --oat:          #E3D9D2;
+      --earl:         #6E6D6C;
+      --caviar:       #000000;
+      --white:        #FFFFFF;
+      --font:         'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-accent:  'Nanum Pen Script', cursive;
+      --radius-pill:  9999px;
+      --radius-card:  32px;
+      --radius-section: 40px;
+      --max-w:        1120px;
+      --shadow-card:  0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* ─── RESET ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--marshmallow);
+      color: var(--caviar);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── NAV ────────────────────────────────────────────────── */
+    nav {
+      background: var(--white);
+      border-bottom: 1.5px solid var(--oat);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--caviar);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-mark svg { width: 22px; height: 22px; }
+    .logo-text {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--caviar);
+    }
+    .logo-text span { color: var(--spritz); }
+    .nav-cta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-ghost {
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--caviar);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn-ghost:hover { background: var(--marshmallow); }
+    .btn-primary {
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--white);
+      background: var(--caviar);
+      border: none;
+      cursor: pointer;
+      padding: 10px 22px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-orange {
+      background: var(--spritz);
+      color: var(--white);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--caviar);
+      color: var(--caviar);
+    }
+
+    /* ─── HERO ───────────────────────────────────────────────── */
+    .hero {
+      background: var(--caviar);
+      padding: 96px 32px 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 40px;
+      background: var(--marshmallow);
+      border-radius: 40px 40px 0 0;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 32px;
+    }
+    .hero-eyebrow .dot {
+      width: 6px; height: 6px;
+      background: var(--mojito);
+      border-radius: 50%;
+    }
+    .hero h1 {
+      font-size: clamp(48px, 7vw, 80px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.0;
+      color: var(--white);
+      margin-bottom: 24px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--spritz);
+    }
+    .hero-sub {
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.65);
+      max-width: 580px;
+      margin: 0 auto 40px;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-hero-primary {
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--caviar);
+      background: var(--mojito);
+      border: none;
+      cursor: pointer;
+      padding: 14px 28px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .btn-hero-primary:hover { opacity: 0.9; }
+    .btn-hero-ghost {
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--white);
+      background: transparent;
+      border: 2px solid rgba(255,255,255,0.3);
+      cursor: pointer;
+      padding: 14px 28px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      transition: border-color 0.15s;
+    }
+    .btn-hero-ghost:hover { border-color: rgba(255,255,255,0.6); }
+
+    /* ─── RATINGS STRIP ──────────────────────────────────────── */
+    .ratings-strip {
+      background: var(--marshmallow);
+      padding: 60px 32px 0;
+    }
+    .ratings-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .rating-card {
+      background: var(--white);
+      border-radius: var(--radius-card);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-card);
+      border: 1.5px solid var(--oat);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rating-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--earl);
+      margin-bottom: 8px;
+    }
+    .rating-score {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--caviar);
+    }
+    .rating-score span {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--earl);
+    }
+    .rating-vs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .rating-winner {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--white);
+      background: var(--caviar);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+    .rating-loser {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--earl);
+    }
+    .stars {
+      display: flex;
+      gap: 2px;
+      margin-top: 4px;
+    }
+    .star {
+      width: 14px; height: 14px;
+      color: var(--spritz);
+    }
+    .star-empty { color: var(--oat); }
+
+    /* ─── SECTION WRAPPER ────────────────────────────────────── */
+    .section {
+      padding: 80px 32px;
+    }
+    .section-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+    }
+    .section-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--earl);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .section-subtitle {
+      font-size: 17px;
+      color: var(--earl);
+      line-height: 1.6;
+      max-width: 600px;
+    }
+
+    /* ─── DIFFERENTIATORS ────────────────────────────────────── */
+    .diff-section { background: var(--marshmallow); }
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 48px;
+    }
+    .diff-card {
+      background: var(--white);
+      border-radius: var(--radius-card);
+      padding: 36px 32px;
+      border: 1.5px solid var(--oat);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+    .diff-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+    .diff-card.c-spritz::before  { background: var(--spritz); }
+    .diff-card.c-curacao::before { background: var(--curacao); }
+    .diff-card.c-mojito::before  { background: var(--mojito); }
+    .diff-card.c-empress::before { background: var(--empress); }
+    .diff-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
+    .diff-icon.c-spritz  { background: #FFF0E6; }
+    .diff-icon.c-curacao { background: var(--ice); }
+    .diff-icon.c-mojito  { background: #E0FFF8; }
+    .diff-icon.c-empress { background: var(--lavender); }
+    .diff-card h3 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .diff-card p {
+      font-size: 15px;
+      color: var(--earl);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    .diff-compare {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .diff-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .diff-badge {
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+    .badge-win  { background: var(--zest); color: #1a4a00; }
+    .badge-lose { background: #FFE8E8; color: #8B0000; }
+    .diff-who { color: var(--caviar); font-weight: 700; }
+    .diff-what { color: var(--earl); font-weight: 400; }
+
+    /* ─── COMPARISON TABLE ───────────────────────────────────── */
+    .compare-section { background: var(--white); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 40px 0 32px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--oat);
+      background: transparent;
+      color: var(--earl);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover {
+      border-color: var(--caviar);
+      color: var(--caviar);
+    }
+    .tab-btn.active {
+      background: var(--caviar);
+      border-color: var(--caviar);
+      color: var(--white);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1.5px solid var(--oat);
+    }
+    .compare-table thead tr {
+      background: var(--marshmallow);
+    }
+    .compare-table th {
+      padding: 20px 28px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--earl);
+      border-bottom: 1.5px solid var(--oat);
+    }
+    .compare-table th:first-child { width: 45%; }
+    .compare-table th:not(:first-child) { text-align: center; width: 27.5%; }
+    .th-winner {
+      background: var(--caviar) !important;
+      color: var(--white) !important;
+      position: relative;
+    }
+    .th-winner::after {
+      content: '★ Winner';
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--mojito);
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+    .compare-table tbody tr {
+      border-bottom: 1px solid var(--oat);
+      transition: background 0.15s;
+    }
+    .compare-table tbody tr:hover { background: var(--marshmallow); }
+    .compare-table tbody tr:last-child { border-bottom: none; }
+    .compare-table td {
+      padding: 18px 28px;
+      font-size: 14px;
+      color: var(--caviar);
+      vertical-align: middle;
+    }
+    .compare-table td:not(:first-child) { text-align: center; }
+    .feature-name { font-weight: 600; font-size: 14px; }
+    .feature-note { font-size: 12px; color: var(--earl); margin-top: 2px; font-weight: 400; }
+    .check-yes {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      background: var(--zest);
+      border-radius: 50%;
+      font-size: 14px;
+    }
+    .check-no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      background: #FFE8E8;
+      border-radius: 50%;
+      font-size: 14px;
+    }
+    .check-partial {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      background: #FFF4D6;
+      border-radius: 50%;
+      font-size: 14px;
+    }
+    .check-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--caviar);
+    }
+    .highlight-row td:first-child {
+      border-left: 3px solid var(--spritz);
+    }
+    .section-row td {
+      background: var(--marshmallow);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--earl);
+      padding: 10px 28px;
+    }
+
+    /* Ratings bars */
+    .rating-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 48px;
+    }
+    .rating-bar-row {
+      display: grid;
+      grid-template-columns: 180px 1fr 80px;
+      align-items: center;
+      gap: 20px;
+    }
+    .rating-bar-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--caviar);
+    }
+    .rating-bar-track {
+      background: var(--oat);
+      border-radius: var(--radius-pill);
+      height: 10px;
+      position: relative;
+      overflow: visible;
+    }
+    .rating-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      position: relative;
+    }
+    .bar-7s  { background: var(--caviar); }
+    .bar-hs  { background: var(--oat); border: 2px solid #ccc; }
+    .rating-bar-score {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--caviar);
+      text-align: right;
+    }
+    .dual-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dual-bar-row { display: flex; align-items: center; gap: 8px; }
+    .dual-bar-label { font-size: 11px; font-weight: 600; width: 60px; }
+    .dual-bar-label.winner { color: var(--caviar); }
+    .dual-bar-label.loser  { color: var(--earl); }
+
+    /* Integrations panel */
+    .integrations-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 40px;
+    }
+    .int-col {
+      background: var(--marshmallow);
+      border-radius: var(--radius-card);
+      padding: 32px;
+      border: 1.5px solid var(--oat);
+    }
+    .int-col-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .int-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+    }
+    .int-badge.winner { background: var(--caviar); color: var(--white); }
+    .int-badge.loser  { background: var(--oat); color: var(--earl); }
+    .int-col-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .int-stat {
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .int-stat-label {
+      font-size: 13px;
+      color: var(--earl);
+      margin-bottom: 20px;
+    }
+    .int-tag-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .int-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--white);
+      border: 1.5px solid var(--oat);
+      color: var(--caviar);
+    }
+
+    /* ─── PRICING ────────────────────────────────────────────── */
+    .pricing-section { background: var(--ice); }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 48px;
+    }
+    .price-card {
+      background: var(--white);
+      border-radius: var(--radius-card);
+      padding: 28px 24px;
+      border: 1.5px solid var(--oat);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+    .price-card.featured {
+      background: var(--caviar);
+      border-color: var(--caviar);
+    }
+    .price-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--zest);
+      color: #1a4a00;
+      width: fit-content;
+      margin-bottom: 16px;
+    }
+    .price-plan {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .price-featured .price-plan { color: var(--white); }
+    .price-amount {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .price-featured .price-amount { color: var(--white); }
+    .price-per {
+      font-size: 13px;
+      color: var(--earl);
+      margin-bottom: 20px;
+    }
+    .price-featured .price-per { color: rgba(255,255,255,0.5); }
+    .price-divider {
+      height: 1px;
+      background: var(--oat);
+      margin-bottom: 20px;
+    }
+    .price-featured .price-divider { background: rgba(255,255,255,0.15); }
+    .price-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .price-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .price-featured .price-features li { color: rgba(255,255,255,0.8); }
+    .pf-check {
+      flex-shrink: 0;
+      width: 18px; height: 18px;
+      margin-top: 1px;
+    }
+    .pf-check.yes { color: var(--spritz); }
+    .price-featured .pf-check.yes { color: var(--mojito); }
+    .vs-note {
+      background: var(--oat);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 40px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .vs-note-icon { font-size: 20px; }
+    .vs-note-text { font-size: 14px; color: var(--caviar); line-height: 1.5; }
+    .vs-note-text strong { font-weight: 700; }
+
+    /* ─── QUOTE ──────────────────────────────────────────────── */
+    .quote-section {
+      background: var(--marshmallow);
+      padding: 0 32px 80px;
+    }
+    .quote-card {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      background: var(--caviar);
+      border-radius: var(--radius-card);
+      padding: 60px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 48px;
+      align-items: center;
+    }
+    .quote-accent {
+      font-family: var(--font-accent);
+      font-size: 80px;
+      color: var(--spritz);
+      line-height: 0.5;
+      margin-bottom: 24px;
+    }
+    .quote-text {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      color: var(--white);
+      margin-bottom: 24px;
+    }
+    .quote-attr {
+      font-size: 14px;
+      color: rgba(255,255,255,0.5);
+    }
+    .quote-attr strong { color: var(--white); font-weight: 700; }
+    .quote-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+    .qs-item {
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 20px 24px;
+      text-align: center;
+      min-width: 140px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .qs-number {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--mojito);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .qs-label {
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.4;
+    }
+
+    /* ─── CTA FOOTER ─────────────────────────────────────────── */
+    .cta-footer {
+      background: var(--marshmallow);
+      padding: 0 32px 64px;
+    }
+    .cta-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      background: var(--spritz);
+      border-radius: var(--radius-section);
+      padding: 72px 64px;
+      text-align: center;
+    }
+    .cta-inner h2 {
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+    .cta-inner p {
+      font-size: 17px;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 40px;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .cta-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-cta-white {
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--spritz);
+      background: var(--white);
+      border: none;
+      cursor: pointer;
+      padding: 14px 28px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .btn-cta-white:hover { opacity: 0.9; }
+    .btn-cta-ghost {
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--white);
+      background: transparent;
+      border: 2px solid rgba(255,255,255,0.4);
+      cursor: pointer;
+      padding: 14px 28px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      transition: border-color 0.15s;
+    }
+    .btn-cta-ghost:hover { border-color: rgba(255,255,255,0.8); }
+
+    /* ─── SUPPORT PANEL ──────────────────────────────────────── */
+    .support-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 40px;
+    }
+    .support-card {
+      border-radius: var(--radius-card);
+      padding: 36px;
+      border: 1.5px solid var(--oat);
+    }
+    .support-card.winner-card {
+      background: var(--caviar);
+      border-color: var(--caviar);
+    }
+    .support-card.loser-card {
+      background: var(--white);
+    }
+    .support-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .support-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .winner-card .support-name { color: var(--white); }
+    .support-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+    }
+    .support-chip.win { background: var(--mojito); color: var(--caviar); }
+    .support-chip.lose { background: var(--oat); color: var(--earl); }
+    .support-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .support-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .winner-card .support-list li { color: rgba(255,255,255,0.8); }
+    .loser-card .support-list li { color: var(--earl); }
+    .s-icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+
+    /* ─── SCROLL ANIMATION ───────────────────────────────────── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .ratings-inner { grid-template-columns: repeat(2, 1fr); }
+      .diff-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+      .integrations-grid { grid-template-columns: 1fr; }
+      .support-grid { grid-template-columns: 1fr; }
+      .quote-card { grid-template-columns: 1fr; }
+      .quote-stats { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+      .rating-bar-row { grid-template-columns: 120px 1fr 60px; }
+    }
+    @media (max-width: 600px) {
+      .ratings-inner { grid-template-columns: 1fr 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .nav-inner { padding: 0 16px; }
+      .hero { padding: 64px 20px 80px; }
+      .section { padding: 60px 20px; }
+      .quote-card { padding: 36px 28px; }
+      .cta-inner { padding: 48px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ─────────────────────────────────────────────────── -->
+  <nav>
+    <div class="nav-inner">
+      <a class="logo" href="#">
+        <div class="logo-mark">
+          <svg viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="2" y="17" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="900" fill="white">7</text>
+          </svg>
+        </div>
+        <span class="logo-text">7<span>shifts</span></span>
+      </a>
+      <div class="nav-cta">
+        <a class="btn-ghost" href="#">See pricing</a>
+        <a class="btn-primary btn-orange" href="#">Start free trial</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── HERO ────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-eyebrow">
+      <span class="dot"></span>
+      Head-to-Head Comparison
+    </div>
+    <h1>7shifts vs.<br><em>HotSchedules</em></h1>
+    <p class="hero-sub">One is built exclusively for restaurants. One is a bolt-on from a hospitality conglomerate. Here's what the data actually shows.</p>
+    <div class="hero-actions">
+      <a class="btn-hero-primary" href="#">Start free trial</a>
+      <a class="btn-hero-ghost" href="#">See all features</a>
+    </div>
+  </section>
+
+  <!-- ── RATINGS STRIP ────────────────────────────────────────── -->
+  <div class="ratings-strip">
+    <div class="ratings-inner">
+      <div class="rating-card fade-in">
+        <div class="rating-label">Overall Rating</div>
+        <div class="rating-score">4.7<span>/5</span></div>
+        <div class="stars">
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+        </div>
+        <div class="rating-vs">
+          <span class="rating-winner">7shifts</span>
+          <span class="rating-loser">HotSchedules 4.4</span>
+        </div>
+      </div>
+      <div class="rating-card fade-in">
+        <div class="rating-label">Ease of Use</div>
+        <div class="rating-score">4.7<span>/5</span></div>
+        <div class="stars">
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+        </div>
+        <div class="rating-vs">
+          <span class="rating-winner">7shifts</span>
+          <span class="rating-loser">HotSchedules 4.3</span>
+        </div>
+      </div>
+      <div class="rating-card fade-in">
+        <div class="rating-label">Customer Service</div>
+        <div class="rating-score">4.7<span>/5</span></div>
+        <div class="stars">
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+        </div>
+        <div class="rating-vs">
+          <span class="rating-winner">7shifts</span>
+          <span class="rating-loser">HotSchedules 4.2</span>
+        </div>
+      </div>
+      <div class="rating-card fade-in">
+        <div class="rating-label">Value for Money</div>
+        <div class="rating-score">4.6<span>/5</span></div>
+        <div class="stars">
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+          <svg class="star star-empty" viewBox="0 0 16 16" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>
+        </div>
+        <div class="rating-vs">
+          <span class="rating-winner">7shifts</span>
+          <span class="rating-loser">HotSchedules 4.1</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DIFFERENTIATORS ──────────────────────────────────────── -->
+  <section class="section diff-section">
+    <div class="section-inner">
+      <div class="section-eyebrow">Why operators switch</div>
+      <h2 class="section-title">Four things HotSchedules<br>can't touch.</h2>
+      <p class="section-subtitle">Restaurant-native depth beats bolt-on hospitality software every time.</p>
+
+      <div class="diff-grid">
+        <div class="diff-card c-spritz fade-in">
+          <div class="diff-icon c-spritz">📱</div>
+          <h3>The employee app is free.</h3>
+          <p>HotSchedules charges your employees just to view their schedule. That's not a small print issue — it's a staff morale issue before the first shift is posted.</p>
+          <div class="diff-compare">
+            <div class="diff-row">
+              <div class="diff-badge badge-win">✓</div>
+              <span><span class="diff-who">7shifts:</span> <span class="diff-what">Free mobile app for all employees, always.</span></span>
+            </div>
+            <div class="diff-row">
+              <div class="diff-badge badge-lose">✗</div>
+              <span><span class="diff-who">HotSchedules:</span> <span class="diff-what">Employees pay to access their own schedule.</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="diff-card c-curacao fade-in">
+          <div class="diff-icon c-curacao">🤖</div>
+          <h3>Auto-scheduling that actually works.</h3>
+          <p>7shifts uses ML-driven auto-scheduling that factors in sales forecasts, availability, and labor targets. HotSchedules doesn't offer true automated scheduling.</p>
+          <div class="diff-compare">
+            <div class="diff-row">
+              <div class="diff-badge badge-win">✓</div>
+              <span><span class="diff-who">7shifts:</span> <span class="diff-what">AI-powered schedule generation in minutes.</span></span>
+            </div>
+            <div class="diff-row">
+              <div class="diff-badge badge-lose">✗</div>
+              <span><span class="diff-who">HotSchedules:</span> <span class="diff-what">Manual scheduling only. No auto-generate.</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="diff-card c-mojito fade-in">
+          <div class="diff-icon c-mojito">💸</div>
+          <h3>Pricing you can actually see.</h3>
+          <p>Fourth/HotSchedules won't publish pricing. You'll need a demo, a contract negotiation, and a 12-month minimum commitment before you know what you're paying.</p>
+          <div class="diff-compare">
+            <div class="diff-row">
+              <div class="diff-badge badge-win">✓</div>
+              <span><span class="diff-who">7shifts:</span> <span class="diff-what">Transparent pricing, no contracts, cancel anytime.</span></span>
+            </div>
+            <div class="diff-row">
+              <div class="diff-badge badge-lose">✗</div>
+              <span><span class="diff-who">HotSchedules:</span> <span class="diff-what">Opaque pricing, 12-month minimum commitment.</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="diff-card c-empress fade-in">
+          <div class="diff-icon c-empress">🔌</div>
+          <h3>35+ POS integrations vs. 10.</h3>
+          <p>7shifts connects with every major POS system in the market. HotSchedules supports a narrow list. For franchise operators with mixed POS environments, this isn't a minor gap.</p>
+          <div class="diff-compare">
+            <div class="diff-row">
+              <div class="diff-badge badge-win">✓</div>
+              <span><span class="diff-who">7shifts:</span> <span class="diff-what">Toast, Square, Lightspeed, Revel, Aloha + 30 more.</span></span>
+            </div>
+            <div class="diff-row">
+              <div class="diff-badge badge-lose">✗</div>
+              <span><span class="diff-who">HotSchedules:</span> <span class="diff-what">10 POS integrations. No tip management integrations listed.</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── COMPARISON TABLE ─────────────────────────────────────── -->
+  <section class="section compare-section">
+    <div class="section-inner">
+      <div class="section-eyebrow">Feature breakdown</div>
+      <h2 class="section-title">Compare everything.</h2>
+      <p class="section-subtitle">Tap a category to dig into the details.</p>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('features', this)">Core Features</button>
+        <button class="tab-btn" onclick="showTab('integrations', this)">Integrations</button>
+        <button class="tab-btn" onclick="showTab('support', this)">Support</button>
+        <button class="tab-btn" onclick="showTab('ratings', this)">Ratings</button>
+      </div>
+
+      <!-- FEATURES -->
+      <div id="tab-features" class="tab-panel active">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th class="th-winner">7shifts</th>
+              <th>HotSchedules</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="section-row"><td colspan="3">Scheduling</td></tr>
+            <tr>
+              <td><div class="feature-name">Employee scheduling</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-yes">✓</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><div class="feature-name">AI-powered auto-scheduling</div><div class="feature-note">ML-driven schedule generation from sales forecasts</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-no">✗</span></td>
+            </tr>
+            <tr>
+              <td><div class="feature-name">Availability & time-off management</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-yes">✓</span></td>
+            </tr>
+            <tr>
+              <td><div class="feature-name">Shift trading & claiming</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-yes">✓</span></td>
+            </tr>
+            <tr>
+              <td><div class="feature-name">Break management</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-yes">✓</span></td>
+            </tr>
+            <tr class="section-row"><td colspan="3">Workforce Management</td></tr>
+            <tr>
+              <td><div class="feature-name">Time clocking</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-yes">✓</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><div class="feature-name">Tip management & pooling</div><div class="feature-note">Automated tip calculations, distribution, and payouts</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-no">✗</span></td>
+            </tr>
+            <tr>
+              <td><div class="feature-name">Payroll processing</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-yes">✓</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><div class="feature-name">Fair Workweek labor compliance</div><div class="feature-note">Automated predictive scheduling law compliance</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-no">✗</span></td>
+            </tr>
+            <tr>
+              <td><div class="feature-name">Labor cost vs. sales reporting</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-partial">~</span></td>
+            </tr>
+            <tr class="section-row"><td colspan="3">Team & Communication</td></tr>
+            <tr>
+              <td><div class="feature-name">Team messaging & communication</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-yes">✓</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><div class="feature-name">Task management</div><div class="feature-note">Shift-specific checklists & accountability</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-no">✗</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><div class="feature-name">Manager log book</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-no">✗</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><div class="feature-name">Hiring & onboarding tools</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-no">✗</span></td>
+            </tr>
+            <tr class="section-row"><td colspan="3">Pricing & Commitment</td></tr>
+            <tr class="highlight-row">
+              <td><div class="feature-name">Published transparent pricing</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-no">✗</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><div class="feature-name">No setup fees</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-no">✗</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><div class="feature-name">No contract required</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-no">✗</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><div class="feature-name">Free employee mobile app</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-no">✗</span></td>
+            </tr>
+            <tr>
+              <td><div class="feature-name">Free trial available</div></td>
+              <td><span class="check-yes">✓</span></td>
+              <td><span class="check-yes">✓</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- INTEGRATIONS -->
+      <div id="tab-integrations" class="tab-panel">
+        <div class="integrations-grid">
+          <div class="int-col">
+            <div class="int-col-header">
+              <div class="int-badge winner">7shifts</div>
+              <div class="int-col-title">Built to connect.</div>
+            </div>
+            <div class="int-stat">35+</div>
+            <div class="int-stat-label">POS system integrations</div>
+            <div class="int-tag-grid">
+              <span class="int-tag">Toast</span><span class="int-tag">Square</span><span class="int-tag">Lightspeed</span><span class="int-tag">Revel</span><span class="int-tag">Aloha</span><span class="int-tag">Clover</span><span class="int-tag">TouchBistro</span><span class="int-tag">MICROS</span><span class="int-tag">SpotOn</span><span class="int-tag">Brink</span><span class="int-tag">+ 25 more</span>
+            </div>
+            <div style="margin-top:28px;">
+              <div class="int-stat">16+</div>
+              <div class="int-stat-label">Payroll provider integrations</div>
+              <div class="int-tag-grid" style="margin-top:12px;">
+                <span class="int-tag">ADP</span><span class="int-tag">Gusto</span><span class="int-tag">Paychex</span><span class="int-tag">QuickBooks</span><span class="int-tag">Xero</span><span class="int-tag">Sage</span><span class="int-tag">+ more</span>
+              </div>
+            </div>
+            <div style="margin-top:28px;">
+              <div class="int-stat">20+</div>
+              <div class="int-stat-label">Hiring & onboarding platforms</div>
+            </div>
+          </div>
+          <div class="int-col" style="background: #f9f8f6;">
+            <div class="int-col-header">
+              <div class="int-badge loser">HotSchedules</div>
+              <div class="int-col-title" style="color: var(--earl);">Limited connections.</div>
+            </div>
+            <div class="int-stat" style="color: var(--earl);">10</div>
+            <div class="int-stat-label">POS system integrations</div>
+            <div class="int-tag-grid">
+              <span class="int-tag" style="opacity:0.6;">Focus POS</span><span class="int-tag" style="opacity:0.6;">HungerRush</span><span class="int-tag" style="opacity:0.6;">Revel</span><span class="int-tag" style="opacity:0.6;">SpotOn</span><span class="int-tag" style="opacity:0.6;">Toast</span><span class="int-tag" style="opacity:0.6;">Squirrel</span><span class="int-tag" style="opacity:0.6;">+ 4 more</span>
+            </div>
+            <div style="margin-top:28px;">
+              <div class="int-stat" style="color: var(--earl);">—</div>
+              <div class="int-stat-label">Payroll integrations not specified</div>
+            </div>
+            <div style="margin-top:28px;">
+              <div class="int-stat" style="color: var(--earl);">—</div>
+              <div class="int-stat-label">Tip management integrations not listed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUPPORT -->
+      <div id="tab-support" class="tab-panel">
+        <div class="support-grid">
+          <div class="support-card winner-card">
+            <div class="support-header">
+              <div class="support-name">7shifts</div>
+              <div class="support-chip win">Best support</div>
+            </div>
+            <ul class="support-list">
+              <li><span class="s-icon">💬</span> Live chat support with extended weekend hours</li>
+              <li><span class="s-icon">📞</span> Phone support available</li>
+              <li><span class="s-icon">⚡</span> In-app "7helps" chat — get help without leaving the platform</li>
+              <li><span class="s-icon">📚</span> Knowledge base packed with guides, videos, and walkthroughs</li>
+              <li><span class="s-icon">⭐</span> 4.7/5 customer service rating on Capterra</li>
+            </ul>
+          </div>
+          <div class="support-card loser-card">
+            <div class="support-header">
+              <div class="support-name" style="color: var(--earl);">HotSchedules</div>
+              <div class="support-chip lose">4.2/5 rated</div>
+            </div>
+            <ul class="support-list">
+              <li><span class="s-icon">📞</span> Phone support available</li>
+              <li><span class="s-icon">💬</span> Customer Success Portal with live chat</li>
+              <li><span class="s-icon">⚠️</span> Chat availability varies by product tier</li>
+              <li><span class="s-icon">📉</span> Frequently criticized for slow response times in reviews</li>
+              <li><span class="s-icon">⭐</span> 4.2/5 customer service rating on Capterra</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- RATINGS -->
+      <div id="tab-ratings" class="tab-panel">
+        <div class="rating-bar-wrap" style="margin-top:40px;">
+          <div style="display:flex; gap:24px; margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;">
+              <div style="width:14px;height:14px;background:var(--caviar);border-radius:3px;"></div> 7shifts
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--earl);">
+              <div style="width:14px;height:14px;background:var(--oat);border:2px solid #bbb;border-radius:3px;"></div> HotSchedules
+            </div>
+          </div>
+
+          <!-- Overall -->
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-size:14px;font-weight:600;">Overall Rating</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:80px;font-size:12px;font-weight:700;">7shifts</div>
+                <div style="flex:1;background:var(--oat);border-radius:999px;height:12px;overflow:hidden;">
+                  <div style="width:94%;height:100%;background:var(--caviar);border-radius:999px;"></div>
+                </div>
+                <div style="width:36px;font-size:14px;font-weight:800;text-align:right;">4.7</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:80px;font-size:12px;font-weight:500;color:var(--earl);">HotSchedules</div>
+                <div style="flex:1;background:var(--oat);border-radius:999px;height:12px;overflow:hidden;">
+                  <div style="width:88%;height:100%;background:#ccc;border-radius:999px;"></div>
+                </div>
+                <div style="width:36px;font-size:14px;font-weight:600;color:var(--earl);text-align:right;">4.4</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:1px;background:var(--oat);margin:8px 0;"></div>
+
+          <!-- Ease of Use -->
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-size:14px;font-weight:600;">Ease of Use</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:80px;font-size:12px;font-weight:700;">7shifts</div>
+                <div style="flex:1;background:var(--oat);border-radius:999px;height:12px;overflow:hidden;">
+                  <div style="width:94%;height:100%;background:var(--caviar);border-radius:999px;"></div>
+                </div>
+                <div style="width:36px;font-size:14px;font-weight:800;text-align:right;">4.7</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:80px;font-size:12px;font-weight:500;color:var(--earl);">HotSchedules</div>
+                <div style="flex:1;background:var(--oat);border-radius:999px;height:12px;overflow:hidden;">
+                  <div style="width:86%;height:100%;background:#ccc;border-radius:999px;"></div>
+                </div>
+                <div style="width:36px;font-size:14px;font-weight:600;color:var(--earl);text-align:right;">4.3</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:1px;background:var(--oat);margin:8px 0;"></div>
+
+          <!-- Features -->
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-size:14px;font-weight:600;">Features & Functionality</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:80px;font-size:12px;font-weight:700;">7shifts</div>
+                <div style="flex:1;background:var(--oat);border-radius:999px;height:12px;overflow:hidden;">
+                  <div style="width:90%;height:100%;background:var(--caviar);border-radius:999px;"></div>
+                </div>
+                <div style="width:36px;font-size:14px;font-weight:800;text-align:right;">4.5</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:80px;font-size:12px;font-weight:500;color:var(--earl);">HotSchedules</div>
+                <div style="flex:1;background:var(--oat);border-radius:999px;height:12px;overflow:hidden;">
+                  <div style="width:86%;height:100%;background:#ccc;border-radius:999px;"></div>
+                </div>
+                <div style="width:36px;font-size:14px;font-weight:600;color:var(--earl);text-align:right;">4.3</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:1px;background:var(--oat);margin:8px 0;"></div>
+
+          <!-- Customer Service -->
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-size:14px;font-weight:600;">Customer Service</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:80px;font-size:12px;font-weight:700;">7shifts</div>
+                <div style="flex:1;background:var(--oat);border-radius:999px;height:12px;overflow:hidden;">
+                  <div style="width:94%;height:100%;background:var(--caviar);border-radius:999px;"></div>
+                </div>
+                <div style="width:36px;font-size:14px;font-weight:800;text-align:right;">4.7</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:80px;font-size:12px;font-weight:500;color:var(--earl);">HotSchedules</div>
+                <div style="flex:1;background:var(--oat);border-radius:999px;height:12px;overflow:hidden;">
+                  <div style="width:84%;height:100%;background:#ccc;border-radius:999px;"></div>
+                </div>
+                <div style="width:36px;font-size:14px;font-weight:600;color:var(--earl);text-align:right;">4.2</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:1px;background:var(--oat);margin:8px 0;"></div>
+
+          <!-- Value -->
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-size:14px;font-weight:600;">Value for Money</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:80px;font-size:12px;font-weight:700;">7shifts</div>
+                <div style="flex:1;background:var(--oat);border-radius:999px;height:12px;overflow:hidden;">
+                  <div style="width:92%;height:100%;background:var(--caviar);border-radius:999px;"></div>
+                </div>
+                <div style="width:36px;font-size:14px;font-weight:800;text-align:right;">4.6</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:80px;font-size:12px;font-weight:500;color:var(--earl);">HotSchedules</div>
+                <div style="flex:1;background:var(--oat);border-radius:999px;height:12px;overflow:hidden;">
+                  <div style="width:82%;height:100%;background:#ccc;border-radius:999px;"></div>
+                </div>
+                <div style="width:36px;font-size:14px;font-weight:600;color:var(--earl);text-align:right;">4.1</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--zest);border-radius:16px;padding:16px 20px;margin-top:24px;display:flex;align-items:center;gap:12px;">
+            <span style="font-size:20px;">🏆</span>
+            <span style="font-size:14px;font-weight:600;color:#1a4a00;">7shifts wins in every rated category. Source: Capterra, February 2025.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── PRICING ───────────────────────────────────────────────── -->
+  <section class="section pricing-section">
+    <div class="section-inner">
+      <div class="section-eyebrow">Transparent pricing</div>
+      <h2 class="section-title">You know what you're paying.<br>They won't tell you.</h2>
+      <p class="section-subtitle">HotSchedules requires a full sales process before you see a number. 7shifts publishes everything.</p>
+
+      <div class="pricing-grid">
+        <div class="price-card fade-in">
+          <div class="price-plan">Comp</div>
+          <div class="price-amount">Free</div>
+          <div class="price-per">forever, up to 15 employees</div>
+          <div class="price-divider"></div>
+          <ul class="price-features">
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Basic scheduling
+            </li>
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Availability & time off
+            </li>
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              One-way announcements
+            </li>
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Single location
+            </li>
+          </ul>
+        </div>
+
+        <div class="price-card fade-in">
+          <div class="price-plan">Essentials</div>
+          <div class="price-amount">$40<span style="font-size:18px;font-weight:500;">/mo</span></div>
+          <div class="price-per">billed annually · up to 30 employees</div>
+          <div class="price-divider"></div>
+          <ul class="price-features">
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Advanced scheduling
+            </li>
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Team messaging
+            </li>
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Basic time clocking
+            </li>
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Custom permissions
+            </li>
+          </ul>
+        </div>
+
+        <div class="price-card featured fade-in">
+          <div class="price-badge">Best value</div>
+          <div class="price-plan" style="color:white;">Pro</div>
+          <div class="price-amount" style="color:white;">$80<span style="font-size:18px;font-weight:500;color:rgba(255,255,255,0.6);">/mo</span></div>
+          <div class="price-per">billed annually · unlimited employees</div>
+          <div class="price-divider"></div>
+          <ul class="price-features">
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Labor compliance tools
+            </li>
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              PTO accruals & balances
+            </li>
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Advanced time clocking
+            </li>
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Manager log book
+            </li>
+          </ul>
+        </div>
+
+        <div class="price-card fade-in">
+          <div class="price-plan">Premium</div>
+          <div class="price-amount">$135<span style="font-size:18px;font-weight:500;">/mo</span></div>
+          <div class="price-per">billed annually · unlimited employees</div>
+          <div class="price-divider"></div>
+          <ul class="price-features">
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Tip management
+            </li>
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Task management
+            </li>
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Advanced labor forecasting
+            </li>
+            <li>
+              <svg class="pf-check yes" viewBox="0 0 16 16" fill="currentColor"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06L7.25 11.81a.75.75 0 0 1-1.06 0L3.22 8.84a.75.75 0 0 1 1.06-1.06L6.72 10.25l5-5a.75.75 0 0 1 1.06 0z"/></svg>
+              Operational insights
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="vs-note">
+        <div class="vs-note-icon">⚠️</div>
+        <div class="vs-note-text"><strong>HotSchedules doesn't publish pricing.</strong> You'll need to book a demo, go through a full sales process, and commit to a 12-month contract minimum before you know what you're paying. No setup fee transparency. No trial without a rep.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── QUOTE ─────────────────────────────────────────────────── -->
+  <div class="quote-section">
+    <div class="quote-card fade-in">
+      <div>
+        <div class="quote-accent">"</div>
+        <div class="quote-text">7shifts has been a game changer for us. It allows us to streamline our scheduling and manage labor costs effectively while keeping our team happy and engaged.</div>
+        <div class="quote-attr"><strong>Richmond Green</strong> · VP Operations, gusto! · 14 locations</div>
+      </div>
+      <div class="quote-stats">
+        <div class="qs-item">
+          <div class="qs-number">90%</div>
+          <div class="qs-label">reduction in payroll processing time</div>
+        </div>
+        <div class="qs-item">
+          <div class="qs-number">25%</div>
+          <div class="qs-label">decrease in employee turnover</div>
+        </div>
+        <div class="qs-item">
+          <div class="qs-number">55k+</div>
+          <div class="qs-label">restaurants trust 7shifts</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CTA ───────────────────────────────────────────────────── -->
+  <div class="cta-footer">
+    <div class="cta-inner">
+      <h2>Ready to make the switch?</h2>
+      <p>Start free — no credit card, no contract, no setup fees. See why 1.5 million restaurant workers love 7shifts.</p>
+      <div class="cta-actions">
+        <a class="btn-cta-white" href="#">Start free trial</a>
+        <a class="btn-cta-ghost" href="#">Contact sales</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    function showTab(name, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // Scroll fade-in
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
